@@ -2,6 +2,10 @@
 
 *Home Assistant dashboard, alerts and automations for a Gecko in.touch 2 hot tub (Svenska Bad Vancouver). Documentation in Swedish.*
 
+![Dashboard, övre delen](dashboard-1.png)
+
+![Dashboard, nedre delen](dashboard-2.png)
+
 Dashboard, statusar, larm och automationer för ett spabad från Svenska Bad, modell Vancouver, med styrsystem från Gecko (in.ye-5, in.k800 och in.touch 2). Allt bygger på [Gecko-integrationen](https://github.com/gazoodle/gecko-home-assistant) och Home Assistants egna hjälpare.
 
 Det mesta fungerar med andra bad som har Gecko in.ye och in.touch 2, men gränsvärdena är anpassade efter ett enda bad. Se [Gränsvärden](#gränsvärden).
@@ -178,6 +182,8 @@ Det här är inte uppenbart och var svårt att hitta:
 fjallenspa-home-assistant/
 ├── README.md
 ├── LICENSE
+├── dashboard-1.png
+├── dashboard-2.png
 ├── dashboard/
 │   └── fjallenspa-dashboard.yaml
 ├── automationer/
