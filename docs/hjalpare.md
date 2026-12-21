@@ -2,6 +2,8 @@
 
 Alla hjälpare skapas under **Settings > Devices & services > Helpers > Create helper**. SQL läggs till som integration.
 
+Entity ID bildas av namnet när hjälparen skapas (å, ä och ö blir a, a och o). Skriv därför namnen exakt som i tabellerna, annars hittar dashboarden och automationerna dem inte.
+
 Ikonen sätts i hjälparens inställningar (kugghjulet **Settings > Icon**). Ett par rader i dashboarden har en egen ikon som går före.
 
 ## Mallar (Template)
