@@ -6,15 +6,38 @@
 
 ![Dashboard, nedre delen](dashboard-2.png)
 
+## Om projektet
+
+Jag köpte nyligen ett spabad till stugan i fjällen. Eftersom jag inte är på plats hela tiden ville jag kunna följa badet på distans via Home Assistant och få veta direkt om något går fel. Därför byggde jag den här dashboarden, med funktionerna som beskrivs nedan.
+
 Dashboard, statusar, larm och automationer för ett spabad från Svenska Bad, modell Vancouver, med styrsystem från Gecko (in.ye-5, in.k800 och in.touch 2). Allt bygger på [Gecko-integrationen](https://github.com/gazoodle/gecko-home-assistant) och Home Assistants egna hjälpare.
 
 Det mesta fungerar med andra bad som har Gecko in.ye och in.touch 2, men gränsvärdena är anpassade efter ett enda bad. Se [Gränsvärden](#gränsvärden).
 
 > Inte kopplat till Svenska Bad eller Gecko Alliance. Använd på egen risk. Automationerna kompletterar badets eget frostskydd (Smart Winter Mode) men ersätter det inte.
 
-## Bakgrund: varför värmarkortet finns
+## Grundfunktioner
 
-I december 2026 började värmaren i badet gå allt kortare tid per gång. Badet visade ingen felkod, och vattnet blev bara långsamt kallare. Det märktes först när värmarens körningar räknades dygn för dygn:
+Dashboarden har tre kolumner på datorn och en i mobilen, i samma ordning.
+
+| Kort | Visar |
+|:--|:--|
+| Bild | vattentemperatur, börvärde, utetemperatur, klocka, värmarläge och frostrisk, samt status när något är fel |
+| Temperatur senaste 24h | vattentemperatur och börvärde i en graf |
+| Kontroller | slå på och av pump 1, pump 2, Silent Stream, vattenfall, belysning och Spa service mode |
+| Temperatur | aktuell temperatur, värmarläge, status, faktiskt börvärde, Watercare och Economy mode |
+| InTouch2 Status | felkoder, RF-kanal, RF-signal och kontakt med badet |
+| Pump Runtime History | när pumparna gick det senaste dygnet |
+| Driftstatus | om värmaren, cirkulationspumpen, ozongeneratorn och frostskyddet är på, och frostrisken |
+| Underhåll & vattenstatus | hur många dagar som är kvar tills filtret ska sköljas (7 dagar) och rengöras (30 dagar) och vattnet bytas (90 dagar) |
+
+## Ytterligare funktioner som jag ville ha med
+
+Det här är funktionerna som badet inte har själv, och som var skälet till att dashboarden byggdes.
+
+### Drifttid värmare: se felet innan vattnet blir kallt
+
+Kortet räknar värmarens körningar dygn för dygn och varnar när de blir för korta. I december 2026 började värmaren i badet gå allt kortare tid per gång. Badet visade ingen felkod, och vattnet blev bara långsamt kallare:
 
 | Dygn | Värmarens körningar | Medeltid per körning |
 |:--|--:|--:|
@@ -24,30 +47,31 @@ I december 2026 började värmaren i badet gå allt kortare tid per gång. Badet
 | 19 december | 48 | 1,9 min |
 | 20 december | 44 | 0,9 min |
 
-Värmaren startade allt oftare men stängdes av efter några sekunder, och cirkulationspumpen startade dubbelt så ofta som vanligt. Med statusen i det här repot hade felet synts samma dag som det började, i stället för när vattnet redan var för kallt.
+Värmaren startade allt oftare men stängdes av efter några sekunder. Med statusen i det här repot hade felet synts samma dag som det började, i stället för när vattnet redan var för kallt.
 
 Statusen säger inte varför värmaren går för kort tid. Vanliga orsaker är för lågt flöde, till exempel ett igensatt filter eller för låg vattennivå, eller en trasig givare. Det avgörs på plats eller av en tekniker.
 
-## Funktioner
+### Drifttid pumpar: får badet tillräckligt med filtrering?
 
-### Dashboard
+Manualen för Vancouver rekommenderar 6 timmars filtrering per dygn. Kortet visar hur stor del av dygnet cirkulationspumpen har gått, de senaste 24 och 96 timmarna: grönt från 25 %, gult 20–25 % och rött under 20 %.
 
-| Kort | Visar |
-|:--|:--|
-| Bild | vattentemperatur, börvärde, värmarläge, frostrisk, utetemperatur och status vid fel |
-| Temperatur senaste 24h | vattentemperatur och börvärde |
-| Kontroller | pump 1 och 2, Silent Stream, vattenfall, belysning och Spa service mode |
-| Temperatur | värmarläge, status, faktiskt börvärde, Watercare och Economy mode |
-| InTouch2 Status | felkoder, RF-kanal, RF-signal och systemstatus |
-| Pumpschema temperaturstyrning | kör pumparna när det är kallt ute |
-| Drifttid pumpar | cirkulationspumpens andel av dygnet och antal körningar, samt gångtid för pump 1, pump 2 och Silent Stream |
-| Pump Runtime History | när pumparna gick det senaste dygnet |
-| Night Boost | höjer temperaturen nattetid |
-| Driftstatus | värmare, cirkulationspump, ozon och frostskydd |
-| Underhåll & vattenstatus | när filtret ska sköljas och rengöras och vattnet bytas |
-| Drifttid värmare | värmarens körningar, status och diagram för 10 dygn |
+Kortet visar också hur många gånger cirkulationspumpen har startat. Det är en tidig varningssignal. När värmaren började krångla startade pumpen ungefär 60 gånger per dygn i stället för 30, eftersom den startar varje gång värmaren försöker.
 
-Dashboarden har tre kolumner på datorn och en i mobilen, i samma ordning.
+Längst ner står hur länge pump 1, pump 2 och Silent Stream har gått. Där syns om temperaturstyrningen faktiskt har kört pumparna, och hur mycket badet har använts.
+
+### Temperaturstyrning: kör pumparna när det är kallt ute
+
+Massagepumparna går bara när någon badar, så vattnet i deras rör står still. Vid sträng kyla kör temperaturstyrningen pump 1 och, 1 minut efter att den har stannat, pump 2 när dygnssnittet ute är under gränsen. Körningarna fördelas jämnt över dygnet från starttiden. Gräns (−30 till 0 °C), starttid, antal körningar (1–10 per dygn) och körtid (1–5 min per pump) ställs in i dashboarden. Saknas utetemperaturen körs pumparna ändå.
+
+Den kompletterar badets eget frostskydd, Smart Winter Mode, som utgår från temperaturen vid styrboxen och inte från utetemperaturen.
+
+### Night Boost
+
+Höjer börvärdet till Night Boost Temp vid Night Boost Time, i högst 2 timmar. Sedan sätts det till 38,5 °C. Du får en notis när temperaturen är nådd eller om den inte hann nås, och boosten avbryts om du stänger av den eller slår på Spa service mode.
+
+### Spa service mode: ett läge för skötsel
+
+En brytare i Home Assistant, inte i badet. När du rengör filtret eller byter vatten pausar den larmen, temperaturstyrningen och Night Boost, och statusen visar "–". Du slipper då en rad larm medan du arbetar, och allt startar igen när du stänger av den.
 
 ### Status
 
@@ -80,17 +104,17 @@ Dashboarden har tre kolumner på datorn och en i mobilen, i samma ordning.
 
 Samma fel larmar inte igen efter kontaktavbrott eller omstart. Faller väderprognosen bort laddas den om automatiskt var 15:e minut. Kritiska larm på iPhone kräver att **Critical Alerts** är påslaget för Home Assistant i telefonens inställningar.
 
-### Temperaturstyrning
+### Gränsvärden
 
-Kör pump 1 och, 1 minut efter att den har stannat, pump 2 när dygnssnittet ute är under gränsen. Körningarna fördelas jämnt över dygnet från starttiden. Gräns (−30 till 0 °C), starttid, antal körningar (1–10 per dygn) och körtid (1–5 min per pump) ställs in i dashboarden. Saknas utetemperaturen körs pumparna ändå.
+Gränserna bygger på en normal vecka i december för ett enda bad, med börvärde 32 °C. Kontrollera dem mot ditt eget bad.
 
-### Night Boost
-
-Höjer börvärdet till Night Boost Temp vid Night Boost Time, i högst 2 timmar. Sedan sätts det till 38,5 °C.
-
-### Spa service mode
-
-En brytare i Home Assistant, inte i badet. Den pausar larm och automationer medan du sköter badet.
+| Gräns | Värde | Ändras i |
+|:--|:--|:--|
+| Normal värmarkörning | minst 8 min | `mallar/spa_varmarstatus.j2` (`480` sekunder) och dashboarden |
+| Rekommenderad filtrering | 6 h/dygn (25 %) | dashboarden |
+| Gult för filtrering | 20–25 % | dashboarden |
+| Vattnet för kallt | 1 °C under börvärdet i 4 h | `mallar/spa_varmarstatus.j2` |
+| Cirkulationspumpen står still | 3 h | `mallar/spa_varmarstatus.j2` |
 
 ## Krav
 
@@ -118,18 +142,6 @@ Allt skapas som hjälpare i gränssnittet, och inget behöver läggas i `configu
 3. **Skapa automationerna.** För varje fil i [`automationer/`](automationer/): gå till **Settings > Automations & scenes > Create automation > Create new automation > ⋮ > Edit in YAML**, klistra in och tryck **Save**.
 4. **Lägg till dashboarden.** Skapa en ny dashboard, öppna **Edit dashboard > ⋮ > Raw configuration editor** och klistra in [`dashboard/fjallenspa-dashboard.yaml`](dashboard/fjallenspa-dashboard.yaml).
 5. **Lägg in en bild.** Bildkortet visar `/local/spa.jpg`, alltså `config/www/spa.jpg`. Ingen bild följer med.
-
-## Gränsvärden
-
-Gränserna bygger på en normal vecka i december för ett enda bad, med börvärde 32 °C. Kontrollera dem mot ditt eget bad.
-
-| Gräns | Värde | Ändras i |
-|:--|:--|:--|
-| Normal värmarkörning | minst 8 min | `mallar/spa_varmarstatus.j2` (`480` sekunder) och dashboarden |
-| Rekommenderad filtrering | 6 h/dygn (25 %) | dashboarden |
-| Gult för filtrering | 20–25 % | dashboarden |
-| Vattnet för kallt | 1 °C under börvärdet i 4 h | `mallar/spa_varmarstatus.j2` |
-| Cirkulationspumpen står still | 3 h | `mallar/spa_varmarstatus.j2` |
 
 ## Anpassa till ditt bad
 
