@@ -1,12 +1,12 @@
 # Fjällenspa – Home Assistant för spabad med Gecko in.touch 2
 
 *Home Assistant dashboard, alerts and automations for a Gecko in.touch 2 hot tub (Svenska Bad Vancouver). Documentation in Swedish.*
-*Bilden på badet i dashboarden är AI-genererad.*
+
 
 ![Dashboard, övre delen](dashboard-1.png)
 
 ![Dashboard, nedre delen](dashboard-2.png)
-
+*Bilden på badet i dashboarden är AI-genererad.*
 ## Om projektet
 
 Jag köpte nyligen ett spabad till stugan i fjällen. Eftersom jag inte är på plats hela tiden ville jag kunna följa badet på distans via Home Assistant och få veta direkt om något går fel. Därför byggde jag den här dashboarden, med funktionerna som beskrivs nedan.
