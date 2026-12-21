@@ -1,0 +1,23 @@
+alias: Spa – Systemstatus ej connected
+description: Larmar när badet tappar kontakten med in.touch 2
+triggers:
+  - entity_id: sensor.fjallenspa_status
+    trigger: state
+conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state != 'Connected' }}"
+actions:
+  - action: notify.notify
+    data:
+      title: Spa – Systemstatus
+      message: >
+        Systemstatus är {{ trigger.to_state.state }}. Kontrollera
+        InTouch2-modulen.
+  - action: persistent_notification.create
+    data:
+      title: Spa – Systemstatus
+      message: >
+        Systemstatus är {{ trigger.to_state.state }}. Kontrollera
+        InTouch2-modulen.
+      notification_id: spa_status
+mode: single

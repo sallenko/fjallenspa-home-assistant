@@ -1,0 +1,77 @@
+alias: Spa – Värmarstatus
+description: Larmar när värmarstatusen blir röd, byter fel eller blir grön igen. Ignorerar "–", så att samma fel inte larmar igen efter kontaktavbrott eller omstart
+triggers:
+  - trigger: state
+    entity_id: sensor.spa_varmarstatus
+    not_to:
+      - "–"
+      - unavailable
+      - unknown
+conditions:
+  # Bara när statusen skiljer sig från det senaste larmet
+  - condition: template
+    value_template: "{{ trigger.to_state.state != states('input_text.spa_varmarlarm_senast') }}"
+  # Bara rött, eller grönt efter rött
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state.state.startswith('🔴')
+         or states('input_text.spa_varmarlarm_senast').startswith('🔴') }}
+actions:
+  - variables:
+      status: "{{ trigger.to_state.state }}"
+      vatten: "{{ states('sensor.fjallenspa_current_temperature') | replace('.', ',') }}"
+      borvarde: "{{ states('sensor.fjallenspa_real_target_temperature') | replace('.', ',') }}"
+      meddelande: >-
+        {% if 'för kort' in status %}{{ status }}. Vatten {{ vatten }} °C, börvärde {{ borvarde }} °C. Kontrollera filter och vattennivå.
+        {% elif 'för kallt' in status %}{{ status }}. Vatten {{ vatten }} °C, börvärde {{ borvarde }} °C. Kontrollera att locket ligger på och titta efter felkoder.
+        {% elif 'står still' in status %}{{ status }}. Badet värms inte och kan frysa. Kontrollera badet i dag.
+        {% else %}🟢 Spabadets värmare fungerar igen. Vatten {{ vatten }} °C.
+        {% endif %}
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.spa_varmarlarm_senast
+    data:
+      value: "{{ status }}"
+  - choose:
+      # Kritiskt larm, hörs även i tyst läge
+      - conditions:
+          - condition: template
+            value_template: "{{ 'står still' in status }}"
+        sequence:
+          - action: notify.notify
+            data:
+              title: Spa – Värmarstatus
+              message: "{{ meddelande }}"
+              data:
+                push:
+                  sound:
+                    name: default
+                    critical: 1
+                    volume: 1.0
+          - action: persistent_notification.create
+            data:
+              title: Spa – Värmarstatus
+              message: "{{ meddelande }}"
+              notification_id: spa_varmare
+      - conditions:
+          - condition: template
+            value_template: "{{ status.startswith('🔴') }}"
+        sequence:
+          - action: notify.notify
+            data:
+              title: Spa – Värmarstatus
+              message: "{{ meddelande }}"
+          - action: persistent_notification.create
+            data:
+              title: Spa – Värmarstatus
+              message: "{{ meddelande }}"
+              notification_id: spa_varmare
+    default:
+      - action: notify.notify
+        data:
+          title: Spa – Värmarstatus
+          message: "{{ meddelande }}"
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: spa_varmare
+mode: queued

@@ -1,0 +1,57 @@
+alias: Spa pumpschema temperaturstyrning
+description: Kör pump 1 och, 1 minut efter att den stannat, pump 2 när dygnssnittet ute är under gränsen eller saknas. Inställningar i kortet Pumpschema temperaturstyrning
+triggers:
+  - trigger: template
+    value_template: >-
+      {% set t = 'input_datetime.temperaturstyrning_starttid' %}
+      {% set n = states('input_number.temperaturstyrning_korningar') | int(1) %}
+      {% set m0 = state_attr(t, 'hour') | int(0) * 60 + state_attr(t, 'minute') | int(0) %}
+      {% set nu = now().hour * 60 + now().minute %}
+      {% set ns = namespace(ja=false) %}
+      {% for k in range(n) %}
+        {% if (m0 + (k * 1440 / n) | int) % 1440 == nu %}{% set ns.ja = true %}{% endif %}
+      {% endfor %}
+      {{ ns.ja }}
+conditions:
+  - condition: state
+    entity_id: input_boolean.temperaturstyrning
+    state: "on"
+  - condition: state
+    entity_id: input_boolean.spa_service_mode
+    state: "off"
+  - condition: template
+    value_template: "{{ states('sensor.fjallenspa_status') | lower == 'connected' }}"
+  - condition: template
+    value_template: >-
+      {% set snitt = states('sensor.utetemperatur_snitt_24h') %}
+      {{ not is_number(snitt) or snitt | float < states('input_number.temperaturstyrning_grans') | float(-10) }}
+actions:
+  - variables:
+      kortid: "{{ states('input_number.temperaturstyrning_kortid') | int(2) }}"
+  - action: fan.turn_on
+    target:
+      entity_id: fan.fjallenspa_pump_1
+  # Väntar körtiden, men avbryter direkt om service mode slås på
+  - wait_template: "{{ is_state('input_boolean.spa_service_mode', 'on') }}"
+    timeout:
+      minutes: "{{ kortid }}"
+  - action: fan.turn_off
+    target:
+      entity_id: fan.fjallenspa_pump_1
+    continue_on_error: true
+  - delay:
+      minutes: 1
+  - condition: state
+    entity_id: input_boolean.spa_service_mode
+    state: "off"
+  - action: fan.turn_on
+    target:
+      entity_id: fan.fjallenspa_pump_2
+  - wait_template: "{{ is_state('input_boolean.spa_service_mode', 'on') }}"
+    timeout:
+      minutes: "{{ kortid }}"
+  - action: fan.turn_off
+    target:
+      entity_id: fan.fjallenspa_pump_2
+    continue_on_error: true
+mode: single

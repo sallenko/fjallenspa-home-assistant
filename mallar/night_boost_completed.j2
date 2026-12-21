@@ -1,0 +1,6 @@
+{% set boost_on = is_state('input_boolean.night_boost','on') %}
+{% set current = state_attr('climate.fjallenspa_heater','current_temperature') | float %}
+{% set target = states('input_number.night_boost_temp') | float %}
+{% set near_target = current >= target - 0.2 %}
+
+{{ boost_on and near_target }}

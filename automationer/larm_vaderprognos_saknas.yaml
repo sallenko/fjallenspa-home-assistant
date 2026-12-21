@@ -1,0 +1,20 @@
+alias: Larm väderprognos saknas
+description: Skickar notis när utetemperaturen har saknats i 4 timmar, och sedan en gång per dygn
+triggers:
+  - trigger: time_pattern
+    minutes: "0"
+conditions:
+  - condition: template
+    value_template: >-
+      {% set s = states.sensor.utetemperatur %}
+      {{ s is not none
+         and not has_value('sensor.utetemperatur')
+         and ((now() - s.last_changed).total_seconds() // 3600) % 24 == 4 }}
+actions:
+  - action: notify.notify
+    data:
+      title: "Spa: väderprognosen fungerar inte"
+      message: >-
+        Utetemperaturen har saknats i minst 4 timmar. Temperaturstyrningen kör
+        pumparna tills den är tillbaka. Kontrollera Met.no i Home Assistant.
+mode: single

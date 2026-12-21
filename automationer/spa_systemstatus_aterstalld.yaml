@@ -1,0 +1,15 @@
+alias: Spa – Systemstatus återställd
+description: Meddelar när kontakten med badet är tillbaka
+triggers:
+  - entity_id: sensor.fjallenspa_status
+    to: Connected
+    trigger: state
+actions:
+  - action: notify.notify
+    data:
+      title: Spa – Systemstatus återställd
+      message: Systemet är nu åter anslutet.
+  - action: persistent_notification.dismiss
+    data:
+      notification_id: spa_status
+mode: single

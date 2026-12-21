@@ -1,0 +1,18 @@
+{% set d = 'sensor.spa_varmardata' %}
+{% set p = 'binary_sensor.fjallenspa_circulating_pump' %}
+{% set t = states('sensor.fjallenspa_current_temperature') | float(-99) %}
+{% set mal = states('sensor.fjallenspa_real_target_temperature') | float(-99) %}
+{% set sist = states('sensor.fjallenspa_last_data') | as_datetime(none) %}
+{% set l5 = state_attr(d, 'langsta_5') | float(-1) %}
+{% set rad = state_attr(d, 'kallt_i_rad') | float(0) %}
+{% set t3 = state_attr(d, 'temp_3h') | float(-99) %}
+{% set kort = 0 <= l5 < 480 %}
+{% if not has_value(p) or states('sensor.fjallenspa_status') | lower != 'connected'
+   or t == -99 or mal == -99 or state_attr(d, 'antal_24h') is none
+   or (sist is not none and (now() - sist).total_seconds() > 900)
+   or is_state('input_boolean.spa_service_mode', 'on') %}–
+{% elif is_state(p, 'off') and (now() - states[p].last_changed).total_seconds() > 10800 %}🔴 Cirkulationspumpen står still
+{% elif kort %}🔴 Värmaren går för kort tid
+{% elif t <= mal - 1 and rad >= 14400 and t3 > -99 and t <= t3 %}🔴 Vattnet är för kallt
+{% else %}🟢 Allt fungerar
+{% endif %}

@@ -1,0 +1,20 @@
+{% set boost_on = is_state('input_boolean.night_boost','on') %}
+{% set current = states('sensor.fjallenspa_current_temperature') | float %}
+{% set target = states('input_number.night_boost_temp') | float %}
+{% set heater_on = is_state('binary_sensor.fjallenspa_heating','on') %}
+{% set climate_set = state_attr('climate.fjallenspa_heater','temperature') | float %}
+{% set near_target = current >= target - 0.2 %}
+{% set below_target = current < target - 0.2 %}
+{% set should_heat = climate_set > current %}
+
+{% if not boost_on %}
+  Ej aktiv
+{% elif near_target and not heater_on %}
+  Klar
+{% elif heater_on or should_heat %}
+  Boosting (värmer)
+{% elif below_target and not heater_on %}
+  Boosting (väntar)
+{% else %}
+  Boosting
+{% endif %}

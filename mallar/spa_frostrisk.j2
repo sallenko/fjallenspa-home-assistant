@@ -1,0 +1,2 @@
+{% set r = states('sensor.fjallenspa_smart_winter_mode_risk') %}
+{{ {'NO': 'Ingen', 'LO': 'Låg', 'MED': 'Medel', 'HI': 'Hög', 'EXTREME': 'Extrem'}.get(r, 'Okänd') }}

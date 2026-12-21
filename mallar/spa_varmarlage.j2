@@ -1,0 +1,11 @@
+{% set v = states('binary_sensor.fjallenspa_heating') %}
+{% set t = states('sensor.fjallenspa_current_temperature') | float(-99) %}
+{% set mal = states('sensor.fjallenspa_real_target_temperature') | float(-99) %}
+{% set sist = states('sensor.fjallenspa_last_data') | as_datetime(none) %}
+{% if v not in ['on', 'off'] or t == -99 or mal == -99
+   or states('sensor.fjallenspa_status') | lower != 'connected'
+   or (sist is not none and (now() - sist).total_seconds() > 900) %}–
+{% elif v == 'on' %}Värmer
+{% elif t < mal %}Vill värma, men är av
+{% else %}Vilar
+{% endif %}

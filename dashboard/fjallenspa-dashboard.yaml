@@ -1,0 +1,1179 @@
+title: Spabad
+views:
+  - title: Spa Control
+    path: spa
+    type: custom:layout-card
+    layout_type: custom:grid-layout
+    layout:
+      width: 100%
+      max-width: 100%
+      justify-items: stretch
+      align-items: stretch
+      grid-template-columns: repeat(3, minmax(0, 1fr))
+      grid-template-areas: |
+        "bild tempgraf pumpar"
+        "tempkort intouch scheman"
+        "Cirkulationspump_drifttid runtime night"
+        "filter1 drift varmare"
+      grid-gap: 12px
+      mediaquery:
+        '(max-width: 900px)':
+          grid-template-columns: minmax(0, 1fr)
+          grid-template-areas: |
+            "bild"
+            "tempgraf"
+            "pumpar"
+            "tempkort"
+            "intouch"
+            "scheman"
+            "Cirkulationspump_drifttid"
+            "runtime"
+            "night"
+            "filter1"
+            "drift"
+            "varmare"
+    card_mod:
+      style: |
+        :host {
+          overflow: hidden !important;
+          max-width: 100vw !important;
+          display: block !important;
+        }
+        ha-card {
+          min-width: 0 !important;
+          overflow: hidden !important;
+        }
+        layout-card {
+          overflow: hidden !important;
+          max-width: 100vw !important;
+        }
+        .grid-layout {
+          overflow: hidden !important;
+          max-width: 100vw !important;
+        }
+        apexcharts-card {
+          max-width: 100% !important;
+          overflow: hidden !important;
+        }
+        svg {
+          max-width: 100% !important;
+        }
+    cards:
+      - type: picture-elements
+        view_layout:
+          grid-area: bild
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              overflow: hidden !important;
+              height: auto !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+        image: /local/spa.jpg
+        elements:
+          - type: state-label
+            entity: sensor.fjallenspa_current_temperature
+            style:
+              top: 50%
+              left: 50%
+              transform: translate(-50%, -50%)
+              color: white
+              white-space: nowrap
+              font-size: 48px
+              font-weight: bold
+              text-shadow: 0px 0px 8px rgba(0,0,0,0.8)
+          - type: state-label
+            entity: climate.fjallenspa_heater
+            attribute: temperature
+            prefix: 'Set temp: '
+            style:
+              top: 59%
+              left: 50%
+              transform: translateX(-50%)
+              color: white
+              font-size: 20px
+              text-shadow: 0px 0px 6px rgba(0,0,0,0.7)
+          - type: state-label
+            entity: sensor.spa_varmarlage
+            prefix: 'Värmare: '
+            style:
+              white-space: nowrap
+              top: 69%
+              left: 50%
+              transform: translateX(-50%)
+              color: white
+              font-size: 16px
+              text-shadow: 0px 0px 6px rgba(0,0,0,0.7)
+          - type: conditional
+            conditions:
+              - entity: sensor.spa_varmarstatus
+                state_not: 🟢 Allt fungerar
+              - entity: sensor.spa_varmarstatus
+                state_not: –
+              - entity: sensor.spa_varmarstatus
+                state_not: unavailable
+              - entity: sensor.spa_varmarstatus
+                state_not: unknown
+            elements:
+              - type: state-label
+                entity: sensor.spa_varmarstatus
+                prefix: 'Status: '
+                style:
+                  white-space: nowrap
+                  top: 85%
+                  left: 50%
+                  transform: translateX(-50%)
+                  color: white
+                  font-size: 16px
+                  font-weight: bold
+                  text-shadow: 0px 0px 6px rgba(0,0,0,0.9)
+          - type: conditional
+            conditions:
+              - entity: binary_sensor.fjallenspa_smart_winter_mode_active
+                state_not: 'on'
+            elements:
+              - type: state-label
+                entity: sensor.spa_frostrisk
+                prefix: 'Frostrisk: '
+                style:
+                  top: 77%
+                  white-space: nowrap
+                  left: 50%
+                  transform: translateX(-50%)
+                  color: white
+                  font-size: 16px
+                  text-shadow: 0px 0px 6px rgba(0,0,0,0.7)
+          - type: conditional
+            conditions:
+              - entity: binary_sensor.fjallenspa_smart_winter_mode_active
+                state: 'on'
+            elements:
+              - type: state-label
+                entity: sensor.spa_frostrisk
+                prefix: '❄ Frostskydd på, frostrisk: '
+                style:
+                  top: 77%
+                  white-space: nowrap
+                  left: 50%
+                  transform: translateX(-50%)
+                  color: '#9fe0ff'
+                  font-size: 16px
+                  font-weight: bold
+                  text-shadow: 0px 0px 6px rgba(0,0,0,0.9)
+          - type: state-label
+            entity: sensor.utetemperatur
+            prefix: 'Utetemp: '
+            style:
+              top: 5%
+              left: 5%
+              transform: translate(0, 0)
+              color: white
+              font-size: 26px
+              font-weight: bold
+              text-shadow: 0px 0px 8px rgba(0,0,0,0.8)
+          - type: state-label
+            entity: sensor.time
+            style:
+              top: 5%
+              right: 5%
+              transform: translate(0, 0)
+              color: white
+              font-size: 26px
+              font-weight: bold
+              text-shadow: 0px 0px 8px rgba(0,0,0,0.8)
+      - type: custom:apexcharts-card
+        view_layout:
+          grid-area: tempgraf
+        header:
+          show: true
+          standard_format: true
+          title: Temperatur senaste 24h
+        graph_span: 24h
+        series:
+          - entity: sensor.fjallenspa_current_temperature
+            name: Temperatur
+            type: line
+            color: orange
+          - entity: sensor.fjallenspa_target_temperature
+            name: Setpoint
+            type: line
+            color: blue
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              overflow: hidden !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+      - type: entities
+        view_layout:
+          grid-area: pumpar
+        title: Kontroller
+        show_header_toggle: false
+        entities:
+          - entity: fan.fjallenspa_pump_1
+            name: Pump 1
+          - entity: fan.fjallenspa_pump_2
+            name: Pump 2
+          - entity: fan.fjallenspa_blower
+            name: Silent Stream
+          - entity: fan.fjallenspa_waterfall
+            name: Vattenfall
+          - entity: light.fjallenspa_light
+            name: Light
+          - entity: input_boolean.spa_service_mode
+            name: Spa service mode (Home Assistant)
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+            .card-header {
+              flex-wrap: wrap;
+            }
+            .card-header::after {
+              content: "Styr badet direkt härifrån. Spa service mode pausar automationer och larm vid skötsel.";
+              flex-basis: 100%;
+              margin-top: 4px;
+              font-size: 13px;
+              font-weight: normal;
+              letter-spacing: normal;
+              line-height: 1.5;
+              color: var(--secondary-text-color);
+            }
+      - type: entities
+        view_layout:
+          grid-area: tempkort
+        title: Temperatur
+        entities:
+          - entity: sensor.fjallenspa_current_temperature
+            name: Aktuell temperatur
+          - entity: sensor.spa_varmarlage
+            name: Värmare
+            icon: mdi:radiator
+            tap_action:
+              action: more-info
+              entity: climate.fjallenspa_heater
+          - entity: sensor.spa_varmarstatus
+            name: Status
+            icon: mdi:hot-tub
+          - entity: sensor.fjallenspa_real_target_temperature
+            name: Faktisk setpoint
+          - entity: select.fjallenspa_watercare
+            name: Watercare-läge
+          - entity: switch.fjallenspa_economy_mode
+            name: Economy mode
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+      - type: entities
+        view_layout:
+          grid-area: intouch
+        title: InTouch2 Status
+        entities:
+          - entity: sensor.fjallenspa_error_s
+            name: Felkoder
+          - entity: sensor.fjallenspa_rf_channel
+            name: RF-channel
+          - entity: sensor.fjallenspa_rf_signal
+            name: RF-signal
+          - entity: sensor.fjallenspa_status
+            name: Systemstatus
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+      - type: entities
+        view_layout:
+          grid-area: scheman
+        title: Pumpschema temperaturstyrning
+        show_header_toggle: false
+        entities:
+          - entity: input_boolean.temperaturstyrning
+            name: Temperaturstyrning
+          - entity: sensor.temperaturstyrning_status
+            name: Status
+          - entity: input_number.temperaturstyrning_grans
+            name: Gräns, dygnssnitt
+          - entity: input_datetime.temperaturstyrning_starttid
+            name: Starttid
+          - entity: input_number.temperaturstyrning_korningar
+            name: Körningar per dygn
+          - entity: input_number.temperaturstyrning_kortid
+            name: Körtid per pump
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+            .card-header {
+              flex-wrap: wrap;
+            }
+            .card-header::after {
+              content: "Kör pump 1 och sedan pump 2 när dygnssnittet ute är under gränsen, jämnt fördelat över dygnet.";
+              flex-basis: 100%;
+              margin-top: 4px;
+              font-size: 13px;
+              font-weight: normal;
+              letter-spacing: normal;
+              line-height: 1.5;
+              color: var(--secondary-text-color);
+            }
+      - type: custom:mod-card
+        view_layout:
+          grid-area: Cirkulationspump_drifttid
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+              padding: 0 8px 8px !important;
+              background: var(--ha-card-background, var(--card-background-color)) !important;
+              box-shadow: var(--ha-card-box-shadow, -5px -5px 10px rgba(60,60,60,0.3), 5px 5px 10px rgba(0,0,0,0.4)) !important;
+            }
+        card:
+          type: vertical-stack
+          title: Drifttid pumpar
+          cards:
+            - type: markdown
+              text_only: true
+              content: >-
+                **Cirkulation:** filtrering och värmning. Rekommenderad
+                filtrering är 6 h/dygn (25 %). Gult är strax under, rött under
+                4,8 h (20 %).
+              card_mod:
+                style: |
+                  ha-card {
+                    margin: -12px 0 0 !important;
+                    min-height: 0 !important;
+                    height: auto !important;
+                    padding: 0 16px !important;
+                    background: none !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                    font-size: 13px;
+                    color: var(--secondary-text-color);
+                  }
+                  ha-markdown {
+                    padding: 0 !important;
+                  }
+            - type: horizontal-stack
+              cards:
+                - type: vertical-stack
+                  cards:
+                    - type: gauge
+                      entity: sensor.cirkulationspump_drifttid_24h
+                      name: Cirkulation 24h
+                      unit: '%'
+                      min: 0
+                      max: 100
+                      needle: true
+                      segments:
+                        - from: 0
+                          color: '#db4437'
+                        - from: 20
+                          color: '#fdd835'
+                        - from: 25
+                          color: '#43a047'
+                      card_mod:
+                        style:
+                          .: |
+                            ha-card {
+                              margin: 0 !important;
+                              min-height: 0 !important;
+                              height: auto !important;
+                              padding: 4px 8px 0 !important;
+                              background: none !important;
+                              border: none !important;
+                              box-shadow: none !important;
+                            }
+                          ha-gauge $: |
+                            .text {
+                              max-height: 26% !important;
+                            }
+                    - type: markdown
+                      text_only: true
+                      content: >-
+                        {% set p =
+                        states('sensor.cirkulationspump_drifttid_24h') |
+                        float(-1) %} {% set m = (p * 1440 / 100) | round(0) |
+                        int %} {% set n =
+                        states('sensor.cirkulationspump_starter_24h') | int(-1)
+                        %} {% if p < 0 %}Okänd drifttid{% else %}{{ m // 60 }} h
+                        {{ m % 60 }} min{% endif %}<br>{{ n ~ ' körningar' if n
+                        >= 0 else 'Okänt antal körningar' }}
+                      card_mod:
+                        style: |
+                          ha-card {
+                            margin: -8px 0 4px !important;
+                            min-height: 0 !important;
+                            height: auto !important;
+                            padding: 0 !important;
+                            background: none !important;
+                            border: none !important;
+                            box-shadow: none !important;
+                            font-size: 13px;
+                            text-align: center;
+                            color: var(--secondary-text-color);
+                          }
+                          ha-markdown {
+                            padding: 0 !important;
+                          }
+                - type: vertical-stack
+                  cards:
+                    - type: gauge
+                      entity: sensor.cirkulationspump_drifttid_96h
+                      name: Cirkulation 96h
+                      unit: '%'
+                      min: 0
+                      max: 100
+                      needle: true
+                      segments:
+                        - from: 0
+                          color: '#db4437'
+                        - from: 20
+                          color: '#fdd835'
+                        - from: 25
+                          color: '#43a047'
+                      card_mod:
+                        style:
+                          .: |
+                            ha-card {
+                              margin: 0 !important;
+                              min-height: 0 !important;
+                              height: auto !important;
+                              padding: 4px 8px 0 !important;
+                              background: none !important;
+                              border: none !important;
+                              box-shadow: none !important;
+                            }
+                          ha-gauge $: |
+                            .text {
+                              max-height: 26% !important;
+                            }
+                    - type: markdown
+                      text_only: true
+                      content: >-
+                        {% set p =
+                        states('sensor.cirkulationspump_drifttid_96h') |
+                        float(-1) %} {% set m = (p * 5760 / 100) | round(0) |
+                        int %} {% set n =
+                        states('sensor.cirkulationspump_starter_96h') | int(-1)
+                        %} {% if p < 0 %}Okänd drifttid{% else %}{{ m // 60 }} h
+                        {{ m % 60 }} min ({{ ('%.1f' % (m / 60 / 4)) |
+                        replace('.', ',') }} h/dygn){% endif %}<br>{{ (n / 4) |
+                        round(0) | int ~ ' körningar/dygn' if n >= 0 else 'Okänt
+                        antal körningar' }}
+                      card_mod:
+                        style: |
+                          ha-card {
+                            margin: -8px 0 4px !important;
+                            min-height: 0 !important;
+                            height: auto !important;
+                            padding: 0 !important;
+                            background: none !important;
+                            border: none !important;
+                            box-shadow: none !important;
+                            font-size: 13px;
+                            text-align: center;
+                            color: var(--secondary-text-color);
+                          }
+                          ha-markdown {
+                            padding: 0 !important;
+                          }
+            - type: markdown
+              text_only: true
+              content: >
+                {%- macro tid(id) -%}
+
+                {%- if not is_number(states(id)) -%}–
+
+                {%- else -%}
+
+                {%- set s = states(id) | float * {'s': 1, 'min':
+                60}.get(state_attr(id, 'unit_of_measurement'), 3600) -%}
+
+                {%- if s < 60 -%}{{ s | round(0) | int }} s{%- elif s < 600
+                -%}{{ ('%.1f' % (s / 60)) | replace('.', ',') }} min{%- elif s <
+                3600 -%}{{ (s / 60) | round(0) | int }} min{%- else -%}{{ (s //
+                3600) | int }} h {{ ((s % 3600) // 60) | int }} min{%- endif -%}
+
+                {%- endif -%}
+
+                {%- endmacro -%}
+
+                | Total gångtid | 24h | 96h |
+
+                |:--|--:|--:|
+
+                | <ha-icon icon="mdi:pump"></ha-icon> Pump 1 | {{
+                tid('sensor.pump_1_drifttid_24h') }} | {{
+                tid('sensor.pump_1_drifttid_96h') }} |
+
+                | <ha-icon icon="mdi:pump"></ha-icon> Pump 2 | {{
+                tid('sensor.pump_2_drifttid_24h') }} | {{
+                tid('sensor.pump_2_drifttid_96h') }} |
+
+                | <ha-icon icon="mdi:fan"></ha-icon> Silent Stream | {{
+                tid('sensor.silent_stream_drifttid_24h') }} | {{
+                tid('sensor.silent_stream_drifttid_96h') }} |
+              card_mod:
+                style:
+                  .: |
+                    ha-card {
+                      margin: 4px 0 0 !important;
+                      min-height: 0 !important;
+                      height: auto !important;
+                      padding: 0 16px 4px !important;
+                      background: none !important;
+                      border: none !important;
+                      box-shadow: none !important;
+                    }
+                    ha-markdown {
+                      padding: 0 !important;
+                    }
+                  ha-markdown $: |
+                    table {
+                      width: 100%;
+                    }
+                    th,
+                    td {
+                      padding: 4px 0 4px 10px !important;
+                    }
+                    th:first-child,
+                    td:first-child {
+                      padding-left: 0 !important;
+                    }
+                    th:not(:first-child),
+                    td:not(:first-child) {
+                      text-align: right !important;
+                      white-space: nowrap;
+                    }
+                    tbody tr:nth-child(1) ha-icon {
+                      color: var(--accent-color);
+                    }
+                    tbody tr:nth-child(2) ha-icon {
+                      color: var(--light-blue-color, #03a9f4);
+                    }
+                    tbody tr:nth-child(3) ha-icon {
+                      color: #9b59b6;
+                    }
+      - type: custom:apexcharts-card
+        view_layout:
+          grid-area: runtime
+        header:
+          show: true
+          standard_format: true
+          title: Pump Runtime History (24h)
+        graph_span: 24h
+        all_series_config:
+          type: area
+          curve: stepline
+          stroke_width: 0
+          opacity: 0.6
+        series:
+          - entity: sensor.fjallenspa_pump_1_state
+            name: Pump 1
+            transform: 'return [''ON'', ''HIGH'', ''LOW''].includes(x) ? 1 : 0;'
+          - entity: sensor.fjallenspa_pump_2_state
+            name: Pump 2
+            transform: 'return [''ON'', ''HIGH'', ''LOW''].includes(x) ? 1 : 0;'
+          - entity: sensor.fjallenspa_blower_state
+            name: Silent Stream
+            color: '#9b59b6'
+            transform: 'return [''ON'', ''HIGH'', ''LOW''].includes(x) ? 1 : 0;'
+          - entity: binary_sensor.fjallenspa_circulating_pump
+            name: Cirkulationspump
+            color: '#e74c3c'
+            transform: 'return x === ''on'' ? 1 : 0;'
+        card_mod:
+          style:
+            .: |
+              ha-card {
+                min-width: 0 !important;
+                overflow: hidden !important;
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+              }
+            $: |
+              .card-header::after {
+                content: "Staplar är körningar, och bredare stapel betyder längre körning. Tomrum betyder att pumpen stod still. Körningar under en minut syns knappt.";
+                display: block;
+                margin-top: 4px;
+                font-size: 13px;
+                line-height: 1.5;
+                color: var(--secondary-text-color);
+              }
+      - type: entities
+        view_layout:
+          grid-area: night
+        title: Night Boost
+        show_header_toggle: false
+        entities:
+          - entity: input_boolean.night_boost
+          - entity: sensor.night_boost_status
+          - entity: binary_sensor.night_boost_completed
+          - entity: input_datetime.night_boost_time
+          - entity: input_number.night_boost_temp
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+            .card-header {
+              flex-wrap: wrap;
+            }
+            .card-header::after {
+              content: "Höjer börvärdet till Night Boost Temp vid Night Boost Time, högst 2 h. Sedan sätts det till 38,5 °C.";
+              flex-basis: 100%;
+              margin-top: 4px;
+              font-size: 13px;
+              font-weight: normal;
+              letter-spacing: normal;
+              line-height: 1.5;
+              color: var(--secondary-text-color);
+            }
+      - type: entities
+        view_layout:
+          grid-area: drift
+        title: Driftstatus
+        state_color: true
+        entities:
+          - entity: binary_sensor.fjallenspa_heating
+            name: Värmer
+          - entity: binary_sensor.fjallenspa_spa_in_use
+            name: Spa används
+          - entity: binary_sensor.fjallenspa_circulating_pump
+            name: Cirkulationspump
+          - entity: binary_sensor.fjallenspa_ozone
+            name: Ozongenerator
+          - entity: binary_sensor.fjallenspa_smart_winter_mode_active
+            name: Frostskydd
+            icon: mdi:snowflake
+          - entity: sensor.spa_frostrisk
+            name: Frostrisk vid styrboxen
+            icon: mdi:snowflake-thermometer
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              height: auto !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+            }
+      - type: custom:mod-card
+        view_layout:
+          grid-area: filter1
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+              padding: 0 8px 8px !important;
+              background: var(--ha-card-background, var(--card-background-color)) !important;
+              box-shadow: var(--ha-card-box-shadow, -5px -5px 10px rgba(60,60,60,0.3), 5px 5px 10px rgba(0,0,0,0.4)) !important;
+            }
+        card:
+          type: vertical-stack
+          title: Underhåll & vattenstatus
+          cards:
+            - type: entities
+              show_header_toggle: false
+              entities:
+                - entity: binary_sensor.fjallenspa_filter_status_purge
+                  name: Rensningscykel aktiv
+              card_mod:
+                style: |
+                  ha-card {
+                    margin: -12px 0 0 !important;
+                    min-height: 0 !important;
+                    height: auto !important;
+                    background: none !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                  }
+                  #states {
+                    padding: 0 16px !important;
+                  }
+            - type: markdown
+              text_only: true
+              content: >
+                {% set rader = [
+                  ('Skölj filter', 'input_datetime.filter_senast_skoljt', 7),
+                  ('Rengör filter', 'input_datetime.filter_senast_rengjort', 30),
+                  ('Byt vatten', 'input_datetime.vatten_senast_bytt', 90)
+                ] %}
+
+                {%- for namn, id, dagar in rader %}
+
+                {%- if not has_value(id) %}
+
+                ⚪ **{{ namn }}:** datum saknas
+
+                {%- else %}
+
+                {%- set kvar = dagar - (now().date() - strptime(states(id),
+                '%Y-%m-%d').date()).days %}
+
+                {%- if kvar < 0 %}
+
+                🔴 **{{ namn }}:** försenat {{ -kvar }} {{ 'dag' if kvar == -1
+                else 'dagar' }}
+
+                {%- elif kvar == 0 %}
+
+                🟡 **{{ namn }}:** i dag
+
+                {%- else %}
+
+                🟢 **{{ namn }}:** om {{ kvar }} {{ 'dag' if kvar == 1 else
+                'dagar' }}
+
+                {%- endif %}
+
+                {%- endif %}
+
+                {%- endfor %}
+              card_mod:
+                style: |
+                  ha-card {
+                    margin: 0 !important;
+                    min-height: 0 !important;
+                    height: auto !important;
+                    padding: 0 16px !important;
+                    background: none !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                    line-height: 1.8;
+                  }
+                  ha-markdown {
+                    padding: 0 !important;
+                  }
+            - type: entities
+              show_header_toggle: false
+              entities:
+                - entity: input_datetime.filter_senast_skoljt
+                  name: Filter sköljt
+                - entity: input_datetime.filter_senast_rengjort
+                  name: Filter rengjort
+                - entity: input_datetime.vatten_senast_bytt
+                  name: Vatten bytt
+              card_mod:
+                style: |
+                  ha-card {
+                    margin: 0 !important;
+                    min-height: 0 !important;
+                    height: auto !important;
+                    background: none !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                  }
+                  #states {
+                    padding: 4px 16px 8px !important;
+                  }
+      - type: custom:mod-card
+        view_layout:
+          grid-area: varmare
+        card_mod:
+          style: |
+            ha-card {
+              min-width: 0 !important;
+              margin-top: 0 !important;
+              margin-bottom: 0 !important;
+              padding: 0 8px 8px !important;
+              background: var(--ha-card-background, var(--card-background-color)) !important;
+              box-shadow: var(--ha-card-box-shadow, -5px -5px 10px rgba(60,60,60,0.3), 5px 5px 10px rgba(0,0,0,0.4)) !important;
+            }
+        card:
+          type: vertical-stack
+          title: Drifttid värmare
+          cards:
+            - type: markdown
+              text_only: true
+              content: >
+                {%- set d = 'sensor.spa_varmardata' -%}
+
+                {%- set s = states('sensor.spa_varmarstatus') -%}
+
+                {%- set t =
+                states('sensor.fjallenspa_current_temperature') -%}
+
+                {%- set mal =
+                states('sensor.fjallenspa_real_target_temperature')
+                -%}
+
+                {%- set start = state_attr(d, 'senast_start') -%}
+
+                {%- set langd = state_attr(d, 'senast_tid') -%}
+
+                {%- set kall_sedan = as_timestamp(now()) - state_attr(d,
+                'kallt_i_rad') | float(0) -%}
+
+                {%- macro f(x) -%}
+
+                {%- if x is none -%}–{%- elif x < 60 -%}{{ x | round(0) | int }}
+                s{%- elif x < 600 -%}{{ ('%.1f' % (x / 60)) | replace('.', ',')
+                }} min{%- elif x < 3600 -%}{{ (x / 60) | round(0) | int }}
+                min{%- else -%}{{ (x // 3600) | int }} h {{ ((x % 3600) // 60) |
+                int }} min{%- endif -%}
+
+                {%- endmacro -%}
+
+                {%- macro rad(namn, nyckel) -%}
+
+                | {{ namn }} | {{ f(state_attr(d, nyckel ~ '_24h')) }} | {{
+                f(state_attr(d, nyckel ~ '_96h')) }} |
+
+                {%- endmacro -%}
+
+                **{{ s }}**
+
+                Vattentemp {{ t | replace('.', ',') if is_number(t) else '–' }} °C,
+                börvärde {{ mal | replace('.', ',') if is_number(mal) else '–'
+                }} °C
+
+                {%- if 'för kort' in s %}
+
+
+                Värmaren stängs av innan vattnet hunnit värmas. Kontrollera
+                filter och vattennivå. Statusen blir grön först när en körning
+                når 8 minuter.
+
+                {%- elif 'för kallt' in s and (start is none or start + langd <
+                kall_sedan) %}
+
+
+                Värmaren startar inte. Kontrollera felkoder och kontakta
+                service.
+
+                {%- elif 'för kallt' in s %}
+
+
+                Värmaren går, men vattnet blir inte varmare. Kontrollera att
+                locket ligger på.
+
+                {%- elif 'står still' in s %}
+
+
+                Badet värms inte och kan frysa. Kontrollera badet i dag.
+
+                {%- elif 'fungerar' not in s %}
+
+
+                Service mode är på eller värden saknas.
+
+                {%- endif %}
+
+
+                **Just nu:** {{ {'on': 'värmer', 'off': 'värmer
+                inte'}.get(states('binary_sensor.fjallenspa_heating'),
+                'okänt') }}
+
+                {%- if start is not none %}
+
+                **Senaste körning:** {{ start | timestamp_custom('%-d/%-m
+                %H:%M') }}, {{ f(langd) }}
+
+                {%- endif %}
+
+
+                | Värmaren | 24h | 96h |
+
+                |:--|--:|--:|
+
+                {{ rad('Total drifttid', 'tid') }}
+
+                | Antal körningar | {{ state_attr(d, 'antal_24h') | default('–',
+                true) if state_attr(d, 'antal_24h') != 0 else 0 }} | {{
+                state_attr(d, 'antal_96h') | default('–', true) if state_attr(d,
+                'antal_96h') != 0 else 0 }} |
+
+                {{ rad('Medeltid per körning', 'medel') }}
+
+                {{ rad('Längsta körning', 'langsta') }}
+
+                {{ rad('Kortaste körning', 'kortaste') }}
+
+                {{ rad('Tid minst 1 °C under börvärdet', 'kallt') }}
+              card_mod:
+                style:
+                  .: |
+                    ha-card {
+                      margin: -12px 0 0 !important;
+                      min-height: 0 !important;
+                      height: auto !important;
+                      padding: 0 16px !important;
+                      background: none !important;
+                      border: none !important;
+                      box-shadow: none !important;
+                    }
+                    ha-markdown {
+                      padding: 0 !important;
+                    }
+                  ha-markdown $: |
+                    table {
+                      width: 100%;
+                    }
+                    th,
+                    td {
+                      padding: 4px 0 4px 10px !important;
+                    }
+                    th:first-child,
+                    td:first-child {
+                      padding-left: 0 !important;
+                    }
+                    th:not(:first-child),
+                    td:not(:first-child) {
+                      text-align: right !important;
+                      white-space: nowrap;
+                    }
+            - type: custom:apexcharts-card
+              graph_span: 10d
+              span:
+                end: day
+                offset: '-12h'
+              update_interval: 10min
+              header:
+                show: true
+                title: Körningar per dygn
+                show_states: false
+              yaxis:
+                - min: 0
+                  show: false
+              apex_config:
+                chart:
+                  height: 190px
+                plotOptions:
+                  bar:
+                    columnWidth: 80%
+                    dataLabels:
+                      position: top
+                dataLabels:
+                  offsetY: -9
+                  background:
+                    enabled: false
+                  style:
+                    fontSize: 10px
+                    colors:
+                      - var(--primary-text-color)
+                legend:
+                  show: true
+                tooltip:
+                  x:
+                    format: dd MMM
+              series:
+                - entity: binary_sensor.fjallenspa_circulating_pump
+                  name: Cirkulationspump
+                  type: column
+                  color: '#e74c3c'
+                  show:
+                    datalabels: true
+                    legend_value: false
+                  data_generator: >
+                    const svar = await hass.callWS({ type:
+                    'history/history_during_period', start_time:
+                    start.toISOString(), end_time: new Date().toISOString(),
+                    entity_ids: [entity.entity_id], minimal_response: true,
+                    no_attributes: true });
+
+                    const rader = (svar[entity.entity_id] || []).map((r) => ({
+                    s: r.s, t: (r.lc || r.lu) * 1000 }));
+
+                    if (!rader.length) return [];
+
+                    const dag = (t) => new Date(t).setHours(0, 0, 0, 0);
+
+                    const antal = {};
+
+                    rader.forEach((r, i) => { if (i && r.s === 'on' && rader[i -
+                    1].s === 'off') antal[dag(r.t)] = (antal[dag(r.t)] || 0) +
+                    1; });
+
+                    const ut = [];
+
+                    const d0 = new Date(dag(rader[0].t));
+
+                    if (rader[0].t - d0 > 3600000) d0.setDate(d0.getDate() + 1);
+
+                    for (const d = d0; d <= new Date(); d.setDate(d.getDate() +
+                    1)) ut.push([d.getTime(), antal[d.getTime()] || 0]);
+
+                    return ut;
+                - entity: binary_sensor.fjallenspa_heating
+                  name: Värmare
+                  type: column
+                  color: '#ffa600'
+                  show:
+                    datalabels: true
+                    legend_value: false
+                  data_generator: >
+                    const svar = await hass.callWS({ type:
+                    'history/history_during_period', start_time:
+                    start.toISOString(), end_time: new Date().toISOString(),
+                    entity_ids: [entity.entity_id], minimal_response: true,
+                    no_attributes: true });
+
+                    const rader = (svar[entity.entity_id] || []).map((r) => ({
+                    s: r.s, t: (r.lc || r.lu) * 1000 }));
+
+                    if (!rader.length) return [];
+
+                    const dag = (t) => new Date(t).setHours(0, 0, 0, 0);
+
+                    const antal = {};
+
+                    rader.forEach((r, i) => { if (i && r.s === 'on' && rader[i -
+                    1].s === 'off') antal[dag(r.t)] = (antal[dag(r.t)] || 0) +
+                    1; });
+
+                    const ut = [];
+
+                    const d0 = new Date(dag(rader[0].t));
+
+                    if (rader[0].t - d0 > 3600000) d0.setDate(d0.getDate() + 1);
+
+                    for (const d = d0; d <= new Date(); d.setDate(d.getDate() +
+                    1)) ut.push([d.getTime(), antal[d.getTime()] || 0]);
+
+                    return ut;
+              card_mod:
+                style: |
+                  ha-card {
+                    margin: 0 !important;
+                    min-height: 0 !important;
+                    height: auto !important;
+                    background: none !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                  }
+            - type: custom:apexcharts-card
+              graph_span: 10d
+              span:
+                end: day
+                offset: '-12h'
+              update_interval: 10min
+              header:
+                show: true
+                title: Värmarens medeltid per körning, minuter
+                show_states: false
+              yaxis:
+                - min: 0
+                  show: false
+              apex_config:
+                chart:
+                  height: 170px
+                plotOptions:
+                  bar:
+                    columnWidth: 80%
+                    dataLabels:
+                      position: top
+                dataLabels:
+                  offsetY: -9
+                  background:
+                    enabled: false
+                  style:
+                    fontSize: 10px
+                    colors:
+                      - var(--primary-text-color)
+                tooltip:
+                  x:
+                    format: dd MMM
+                annotations:
+                  yaxis:
+                    - 'y': 8
+                      borderColor: '#43a047'
+                      borderWidth: 3
+                      strokeDashArray: 0
+                      label:
+                        text: 8 min
+                        borderWidth: 0
+                        style:
+                          background: '#43a047'
+                          color: '#ffffff'
+                grid:
+                  yaxis:
+                    lines:
+                      show: false
+              series:
+                - entity: binary_sensor.fjallenspa_heating
+                  name: Värmare
+                  type: column
+                  color: '#ffa600'
+                  show:
+                    datalabels: true
+                    legend_value: false
+                  data_generator: >
+                    const svar = await hass.callWS({ type:
+                    'history/history_during_period', start_time:
+                    start.toISOString(), end_time: new Date().toISOString(),
+                    entity_ids: [entity.entity_id], minimal_response: true,
+                    no_attributes: true });
+
+                    const rader = (svar[entity.entity_id] || []).map((r) => ({
+                    s: r.s, t: (r.lc || r.lu) * 1000 }));
+
+                    if (!rader.length) return [];
+
+                    const dag = (t) => new Date(t).setHours(0, 0, 0, 0);
+
+                    const tid = {}, antal = {};
+
+                    rader.forEach((r, i) => {
+                      const n = rader[i + 1];
+                      if (!i || r.s !== 'on' || rader[i - 1].s !== 'off' || (n && n.s !== 'off')) return;
+                      const d = dag(r.t);
+                      tid[d] = (tid[d] || 0) + (n ? n.t : Date.now()) - r.t;
+                      antal[d] = (antal[d] || 0) + 1;
+                    });
+
+                    const ut = [];
+
+                    const d0 = new Date(dag(rader[0].t));
+
+                    if (rader[0].t - d0 > 3600000) d0.setDate(d0.getDate() + 1);
+
+                    for (const d = d0; d <= new Date(); d.setDate(d.getDate() +
+                    1)) ut.push([d.getTime(), antal[d.getTime()] ?
+                    Math.round(tid[d.getTime()] / antal[d.getTime()] / 6000) /
+                    10 : null]);
+
+                    return ut;
+              card_mod:
+                style: |
+                  ha-card {
+                    margin: 0 !important;
+                    min-height: 0 !important;
+                    height: auto !important;
+                    background: none !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                  }
+                  #header__title,
+                  #header__title * {
+                    white-space: normal !important;
+                  }
+                  #header__title::after {
+                    content: "Normalt över den gröna linjen (8 min)";
+                    display: block;
+                    margin-top: 4px;
+                    font-size: 13px;
+                    font-weight: normal;
+                  }

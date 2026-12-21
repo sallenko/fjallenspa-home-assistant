@@ -1,0 +1,20 @@
+{% set t = 'input_datetime.temperaturstyrning_starttid' %}
+{% set n = states('input_number.temperaturstyrning_korningar') | int(1) %}
+{% set m0 = state_attr(t, 'hour') | int(0) * 60 + state_attr(t, 'minute') | int(0) %}
+{% set nu = now().hour * 60 + now().minute %}
+{% set ns = namespace(d=1441, m=0) %}
+{% for k in range(n) %}
+  {% set m = (m0 + (k * 1440 / n) | int) % 1440 %}
+  {% set d = (m - nu - 1) % 1440 + 1 %}
+  {% if d < ns.d %}{% set ns.d = d %}{% set ns.m = m %}{% endif %}
+{% endfor %}
+{% set nasta = '%02d:%02d' % (ns.m // 60, ns.m % 60) %}
+{% set snitt = states('sensor.utetemperatur_snitt_24h') %}
+{% set grans = states('input_number.temperaturstyrning_grans') | float(-10) %}
+{% if is_state('input_boolean.temperaturstyrning', 'off') %}Av
+{% elif is_state('input_boolean.spa_service_mode', 'on') %}Pausad, service mode
+{% elif state_attr('automation.spa_pumpschema_temperaturstyrning', 'current') | int(0) > 0 %}Körs nu
+{% elif not is_number(snitt) %}Körs {{ nasta }}, snitt saknas
+{% elif snitt | float < grans %}Körs {{ nasta }}, snitt {{ snitt | float | round(1) | replace('.', ',') }} °C
+{% else %}Körs inte, snitt {{ snitt | float | round(1) | replace('.', ',') }} °C
+{% endif %}

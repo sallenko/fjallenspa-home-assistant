@@ -1,0 +1,34 @@
+alias: Spa Service Mode Toggle
+description: Stänger av larmen medan Spa service mode är på och slår på dem igen efteråt
+triggers:
+  - entity_id: input_boolean.spa_service_mode
+    to: "on"
+    id: service_on
+    trigger: state
+  - entity_id: input_boolean.spa_service_mode
+    to: "off"
+    id: service_off
+    trigger: state
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: service_on
+        sequence:
+          - target:
+              entity_id:
+                - automation.spa_temperature_alerts
+                - automation.spa_systemstatus_ej_connected
+                - automation.spa_rf_signal_lag
+            action: automation.turn_off
+      - conditions:
+          - condition: trigger
+            id: service_off
+        sequence:
+          - target:
+              entity_id:
+                - automation.spa_temperature_alerts
+                - automation.spa_systemstatus_ej_connected
+                - automation.spa_rf_signal_lag
+            action: automation.turn_on
+mode: single

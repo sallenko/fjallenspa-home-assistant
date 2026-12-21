@@ -1,0 +1,54 @@
+alias: Spa Temperature Alerts
+description: Larmar när vattnet sjunker under 20 °C och under 10 °C. Under 10 °C är ett kritiskt larm som hörs även i tyst läge. För kallt i förhållande till börvärdet larmar Spa – Värmarstatus
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.fjallenspa_current_temperature
+    below: 20
+  - trigger: numeric_state
+    entity_id: sensor.fjallenspa_current_temperature
+    below: 10
+actions:
+  - variables:
+      temp: "{{ states('sensor.fjallenspa_current_temperature') | float }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ temp < 10 }}"
+        sequence:
+          - action: notify.notify
+            data:
+              title: ⚠️ Kritisk temperatur!
+              message: >-
+                Spat har sjunkit under 10°C (nu {{ temp }}°C). Risk för
+                frysning!
+              data:
+                push:
+                  sound:
+                    name: default
+                    critical: 1
+                    volume: 1.0
+          - action: persistent_notification.create
+            data:
+              title: ⚠️ Kritisk temperatur!
+              message: >-
+                Spat har sjunkit under 10°C (nu {{ temp }}°C). Risk för
+                frysning!
+              notification_id: spa_temp
+      - conditions:
+          - condition: template
+            value_template: "{{ temp < 20 }}"
+        sequence:
+          - action: notify.notify
+            data:
+              title: ⚠️ Mycket låg temperatur
+              message: >-
+                Spat har sjunkit under 20°C (nu {{ temp }}°C). Kontrollera
+                värmaren.
+          - action: persistent_notification.create
+            data:
+              title: ⚠️ Mycket låg temperatur
+              message: >-
+                Spat har sjunkit under 20°C (nu {{ temp }}°C). Kontrollera
+                värmaren.
+              notification_id: spa_temp
+mode: single

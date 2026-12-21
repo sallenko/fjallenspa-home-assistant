@@ -1,0 +1,21 @@
+alias: Spa – RF-signal låg
+description: Larmar när RF-signalen mellan badet och in.touch 2 är under 30 %
+triggers:
+  - entity_id: sensor.fjallenspa_rf_signal
+    below: 30
+    trigger: numeric_state
+actions:
+  - action: notify.notify
+    data:
+      title: Spa – RF-signal låg
+      message: >
+        RF-signal är {{ states('sensor.fjallenspa_rf_signal') }}%.
+        Risk för kommunikationsproblem med InTouch2.
+  - action: persistent_notification.create
+    data:
+      title: Spa – RF-signal låg
+      message: >
+        RF-signal är {{ states('sensor.fjallenspa_rf_signal') }}%.
+        Risk för kommunikationsproblem med InTouch2.
+      notification_id: spa_rf_signal
+mode: single

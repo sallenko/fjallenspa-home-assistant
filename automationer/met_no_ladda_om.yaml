@@ -1,0 +1,14 @@
+alias: Met.no ladda om vid bortfall
+description: Laddar om väderprognosen när den är unavailable
+triggers:
+  - trigger: time_pattern
+    minutes: /15
+conditions:
+  - condition: state
+    entity_id: weather.forecast_home
+    state: unavailable
+actions:
+  - action: homeassistant.reload_config_entry
+    target:
+      entity_id: weather.forecast_home
+mode: single

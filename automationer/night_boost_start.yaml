@@ -1,0 +1,70 @@
+alias: Night Boost - Start
+description: >-
+  Höjer temperaturen vid Night Boost Time och återställer den efteråt. Startar
+  inte i service mode eller när badet är frånkopplat
+triggers:
+  - trigger: time
+    at: input_datetime.night_boost_time
+conditions:
+  - condition: state
+    entity_id: input_boolean.night_boost
+    state: "on"
+  - condition: state
+    entity_id: input_boolean.spa_service_mode
+    state: "off"
+  - condition: template
+    value_template: "{{ states('sensor.fjallenspa_status') | lower == 'connected' }}"
+actions:
+  - variables:
+      original_temp: >-
+        {{ state_attr('climate.fjallenspa_heater', 'temperature') |
+        float }}
+      boost_temp: "{{ states('input_number.night_boost_temp') | float }}"
+  - action: climate.set_temperature
+    target:
+      entity_id: climate.fjallenspa_heater
+    data:
+      temperature: "{{ boost_temp }}"
+  # Vänta tills badet är varmt, 2 timmar har gått eller någon avbryter
+  - wait_template: >-
+      {{ states('sensor.fjallenspa_current_temperature') | float(0)
+      >= boost_temp - 0.2
+         or is_state('input_boolean.night_boost', 'off')
+         or is_state('input_boolean.spa_service_mode', 'on') }}
+    timeout: "02:00:00"
+    continue_on_timeout: true
+  - variables:
+      avbruten: |-
+        {{ is_state('input_boolean.night_boost', 'off')
+           or is_state('input_boolean.spa_service_mode', 'on') }}
+      meddelande: >-
+        {% if avbruten %}Night Boost avbruten – temperaturen återställs {% elif
+        wait.completed %}Night Boost klar – temperatur uppnådd {% else %}Night
+        Boost timeout – temperatur nåddes inte {% endif %}
+  - action: notify.notify
+    data:
+      message: "{{ meddelande }}"
+  - action: persistent_notification.create
+    data:
+      title: Night Boost
+      message: "{{ meddelande }}"
+  - wait_template: "{{ states('sensor.fjallenspa_status') | lower == 'connected' }}"
+    timeout: "06:00:00"
+    continue_on_timeout: true
+  - action: climate.set_temperature
+    target:
+      entity_id: climate.fjallenspa_heater
+    data:
+      temperature: "{{ original_temp }}"
+  # Stänger av och slår på Night Boost igen. Avstängningen startar Night Boost - Stop
+  - if:
+      - condition: template
+        value_template: "{{ not avbruten }}"
+    then:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.night_boost
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.night_boost
+mode: single

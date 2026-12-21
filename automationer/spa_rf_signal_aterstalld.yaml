@@ -1,0 +1,17 @@
+alias: Spa – RF-signal återställd
+description: Meddelar när RF-signalen är över 40 % igen
+triggers:
+  - entity_id: sensor.fjallenspa_rf_signal
+    above: 40
+    trigger: numeric_state
+actions:
+  - action: notify.notify
+    data:
+      title: Spa – RF-signal återställd
+      message: >
+        RF-signal är nu {{ states('sensor.fjallenspa_rf_signal') }}%.
+        Kommunikation med InTouch2 är stabil igen.
+  - action: persistent_notification.dismiss
+    data:
+      notification_id: spa_rf_signal
+mode: single
