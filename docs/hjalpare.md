@@ -1,3 +1,4 @@
+[hjalpare.md](https://github.com/user-attachments/files/36724190/hjalpare.md)
 # Hjälpare
 
 Alla hjälpare skapas under **Settings > Devices & services > Helpers > Create helper**. SQL läggs till som integration.
