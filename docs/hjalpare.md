@@ -1,4 +1,3 @@
-[hjalpare.md](https://github.com/user-attachments/files/36724190/hjalpare.md)
 # Hjälpare
 
 Alla hjälpare skapas under **Settings > Devices & services > Helpers > Create helper**. SQL läggs till som integration.
@@ -80,7 +79,7 @@ Pump 1 och 2 mäts på fläktentiteterna, alltså den tid pumpen har varit begä
 
 ## Number
 
-Display mode: Slider. Ett nytt reglage startar på sitt lägsta värde, så ställ in värdena innan du slår på funktionen.
+Display mode: Input field, så att värdet syns även på mobilen. En ny hjälpare startar på sitt lägsta värde, så ställ in värdena innan du slår på funktionen.
 
 | Name | Entity ID | Min | Max | Steg | Enhet | Ikon |
 |:--|:--|--:|--:|--:|:--|:--|

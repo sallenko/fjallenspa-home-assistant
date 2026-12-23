@@ -2,11 +2,10 @@
 
 *Home Assistant dashboard, alerts and automations for a Gecko in.touch 2 hot tub (Svenska Bad Vancouver). Documentation in Swedish.*
 
-
 ![Dashboard, övre delen](dashboard-1.png)
 
 ![Dashboard, nedre delen](dashboard-2.png)
-*Bilden på badet i dashboarden är AI-genererad.*
+
 ## Om projektet
 
 Jag köpte nyligen ett spabad till stugan i fjällen. Eftersom jag inte är på plats hela tiden ville jag kunna följa badet på distans via Home Assistant och få veta direkt om något går fel. Därför byggde jag den här dashboarden, med funktionerna som beskrivs nedan.
@@ -19,7 +18,7 @@ Det mesta fungerar med andra bad som har Gecko in.ye och in.touch 2, men gränsv
 
 ## Grundfunktioner
 
-Dashboarden har tre kolumner på datorn och en i mobilen, i samma ordning.
+Dashboarden har tre kolumner på datorn, grupperade efter vad korten används till: läget nu och styrning, värme, samt pumpar och underhåll. Varje kolumn löper fritt nedåt så att det inte blir glapp mellan korten, och nederkanten är rak. På mobilen visas kolumnerna efter varandra i samma ordning, med smala marginaler så att korten fyller skärmen.
 
 | Kort | Visar |
 |:--|:--|
@@ -68,7 +67,7 @@ Den kompletterar badets eget frostskydd, Smart Winter Mode, som utgår från tem
 
 ### Night Boost
 
-Höjer börvärdet till Night Boost Temp vid Night Boost Time, i högst 2 timmar. Sedan sätts det till 38,5 °C. Du får en notis när temperaturen är nådd eller om den inte hann nås, och boosten avbryts om du stänger av den eller slår på Spa service mode.
+Höjer börvärdet till Boost Temp vid starttiden (hjälparna Night Boost Temp och Night Boost Time), i högst 2 timmar. Sedan sätts det till 38,5 °C. Du får en notis när temperaturen är nådd eller om den inte hann nås, och boosten avbryts om du stänger av den eller slår på Spa service mode.
 
 ### Spa service mode: ett läge för skötsel
 

@@ -24,6 +24,7 @@ actions:
       meddelande: >-
         {% if 'för kort' in status %}{{ status }}. Vatten {{ vatten }} °C, börvärde {{ borvarde }} °C. Kontrollera filter och vattennivå.
         {% elif 'för kallt' in status %}{{ status }}. Vatten {{ vatten }} °C, börvärde {{ borvarde }} °C. Kontrollera att locket ligger på och titta efter felkoder.
+        {% elif 'värms inte' in status %}{{ status }}. Vatten {{ vatten }} °C, börvärde {{ borvarde }} °C. Värmaren har gått en timme utan att vattnet blivit varmare. Kontrollera filter och vattennivå.
         {% elif 'står still' in status %}{{ status }}. Badet värms inte och kan frysa. Kontrollera badet i dag.
         {% else %}🟢 Spabadets värmare fungerar igen. Vatten {{ vatten }} °C.
         {% endif %}

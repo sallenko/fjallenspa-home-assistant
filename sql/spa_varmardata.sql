@@ -14,7 +14,8 @@ FROM (
     MIN(CASE WHEN t > nu - 345600 THEN d END) AS kortaste_96h,
     MAX(CASE WHEN nr <= 5 THEN d END) AS langsta_5,
     MAX(CASE WHEN nr = 1 THEN t END) AS senast_start,
-    MAX(CASE WHEN nr = 1 THEN d END) AS senast_tid
+    MAX(CASE WHEN nr = 1 THEN d END) AS senast_tid,
+    SUM(MAX(0, t + d - MAX(t, nu - 3600))) AS varme_1h
   FROM (
     SELECT t, nu, COALESCE(t2, nu) - t AS d, ROW_NUMBER() OVER (ORDER BY t DESC) AS nr
     FROM (
@@ -27,6 +28,7 @@ FROM (
           CAST(strftime('%s', 'now') AS REAL) AS nu
         FROM states s JOIN states_meta m ON s.metadata_id = m.metadata_id
         WHERE m.entity_id = 'binary_sensor.fjallenspa_heating'
+          AND s.state IN ('on', 'off')
       )
       WHERE fore IS NULL OR fore <> state
     )
@@ -37,7 +39,8 @@ FROM (
     SUM(CASE WHEN v <= mal - 1 THEN MAX(0, t2 - MAX(t, nu - 86400)) ELSE 0 END) AS kallt_24h,
     SUM(CASE WHEN v <= mal - 1 THEN MAX(0, t2 - MAX(t, nu - 345600)) ELSE 0 END) AS kallt_96h,
     MAX(nu) - COALESCE(MAX(CASE WHEN v > mal - 1 THEN t2 END), MIN(t)) AS kallt_i_rad,
-    MAX(CASE WHEN t <= nu - 10800 AND t2 > nu - 10800 THEN v END) AS temp_3h
+    MAX(CASE WHEN t <= nu - 10800 AND t2 > nu - 10800 THEN v END) AS temp_3h,
+    MAX(CASE WHEN t <= nu - 3600 AND t2 > nu - 3600 THEN v END) AS temp_1h
   FROM (
     SELECT t, nu, v, mal, COALESCE(LEAD(t) OVER (ORDER BY t), nu) AS t2
     FROM (
