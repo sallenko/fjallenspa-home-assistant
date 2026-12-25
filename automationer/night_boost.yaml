@@ -1,0 +1,153 @@
+alias: Night Boost
+description: >-
+  Höjer börvärdet till Boost Temp vid starttiden, högst 2 h, och sätter sedan
+  tillbaka börvärdet som gällde innan. Ändras börvärdet under boosten lämnas det
+  orört. Hoppar över om Boost Temp inte är högre än börvärdet.
+triggers:
+  - trigger: time
+    at: input_datetime.night_boost_time
+    id: start
+  - trigger: template
+    id: klar
+    value_template: >-
+      {{ states('input_number.night_boost_tidigare_borvarde') | float(0) > 0
+         and states('sensor.fjallenspa_current_temperature') | float(0)
+             >= states('input_number.night_boost_temp') | float(99) - 0.2 }}
+  - trigger: template
+    id: tid_ute
+    value_template: >-
+      {% set s = today_at(states('input_datetime.night_boost_time')) %}
+      {% set s = s if s <= now() else s - timedelta(days=1) %}
+      {{ states('input_number.night_boost_tidigare_borvarde') | float(0) > 0
+         and now() >= s + timedelta(hours=2) }}
+  - trigger: state
+    entity_id: input_boolean.night_boost
+    to: "off"
+    id: avbryt
+  - trigger: state
+    entity_id: input_boolean.spa_service_mode
+    to: "on"
+    id: avbryt
+  - trigger: homeassistant
+    event: start
+    id: omstart
+actions:
+  - variables:
+      tidigare: "{{ states('input_number.night_boost_tidigare_borvarde') | float(0) }}"
+      boost: "{{ states('input_number.night_boost_temp') | float(0) }}"
+      borvarde: "{{ state_attr('climate.fjallenspa_heater', 'temperature') | float(0) }}"
+      vatten: "{{ states('sensor.fjallenspa_current_temperature') | float(0) }}"
+      ansluten: "{{ states('sensor.fjallenspa_status') | lower == 'connected' }}"
+      start_ts: >-
+        {% set s = today_at(states('input_datetime.night_boost_time')) %}
+        {{ as_timestamp(s if s <= now() else s - timedelta(days=1)) }}
+      minuter: "{{ ((as_timestamp(now()) - start_ts) / 60) | int }}"
+      datum: "{{ start_ts | timestamp_custom('%d/%m') }}"
+      # Enheten ingår, annars tolkar Home Assistant t.ex. "35,0" som ett talpar
+      f_tidigare: "{{ ('%.1f' | format(tidigare)) | replace('.', ',') }} °C"
+      f_boost: "{{ ('%.1f' | format(boost)) | replace('.', ',') }} °C"
+      f_borvarde: "{{ ('%.1f' | format(borvarde)) | replace('.', ',') }} °C"
+      f_vatten: >-
+        {{ (('%.1f' | format(vatten)) | replace('.', ',') ~ ' °C')
+           if is_number(states('sensor.fjallenspa_current_temperature')) else 'okänd temperatur' }}
+  - choose:
+      # Starttid: höj, eller berätta varför den hoppades över
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: state
+            entity_id: input_boolean.night_boost
+            state: "on"
+        sequence:
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ ansluten and boost > borvarde
+                     and is_state('input_boolean.spa_service_mode', 'off') }}
+            then:
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.night_boost_tidigare_borvarde
+                data:
+                  value: "{{ borvarde }}"
+              - action: climate.set_temperature
+                target:
+                  entity_id: climate.fjallenspa_heater
+                data:
+                  temperature: "{{ boost }}"
+            else:
+              - variables:
+                  meddelande: >-
+                    Night Boost hoppades över:
+                    {% if is_state('input_boolean.spa_service_mode', 'on') %}Spa service mode är på.
+                    {%- elif not ansluten %}badet var inte anslutet.
+                    {%- else %}Boost Temp {{ f_boost }} är inte högre än börvärdet {{ f_borvarde }}.{% endif %}
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.night_boost_senast
+                data:
+                  value: "{{ datum }} hoppades över"
+              - action: notify.notify
+                data:
+                  message: "{{ meddelande }}"
+              - action: persistent_notification.create
+                data:
+                  title: Night Boost
+                  message: "{{ meddelande }}"
+      # Slut: klar, tiden ute, avbruten eller omstart efter att boosten borde ha slutat
+      - conditions:
+          - condition: trigger
+            id:
+              - klar
+              - tid_ute
+              - avbryt
+              - omstart
+          - condition: template
+            value_template: >-
+              {{ tidigare > 0 and (trigger.id != 'omstart'
+                 or vatten >= boost - 0.2 or minuter >= 120) }}
+        sequence:
+          - variables:
+              andrat: "{{ (borvarde - boost) | abs > 0.1 }}"
+              senast: >-
+                {% if trigger.id == 'avbryt' %}{{ datum }} avbruten
+                {%- elif vatten >= boost - 0.2 %}{{ datum }} klar {{ now().strftime('%H:%M') }}
+                {%- else %}{{ datum }} nådde {{ f_vatten }}{% endif %}
+              meddelande: >-
+                {% if trigger.id == 'avbryt' %}Night Boost avbruten efter {{ minuter }} min.
+                {%- elif vatten >= boost - 0.2 %}Night Boost klar: {{ f_boost }} nåddes efter {{ minuter }} min.
+                {%- else %}Night Boost nådde inte {{ f_boost }} på 2 h, vattnet är {{ f_vatten }}.{% endif %}
+                {%- if andrat %} Börvärdet ändrades under boosten och lämnas på {{ f_borvarde }}.
+                {%- else %} Börvärdet är tillbaka på {{ f_tidigare }}.{% endif %}
+          - if:
+              - condition: template
+                value_template: "{{ not andrat }}"
+            then:
+              - wait_template: "{{ states('sensor.fjallenspa_status') | lower == 'connected' }}"
+                timeout: "06:00:00"
+                continue_on_timeout: true
+              - action: climate.set_temperature
+                continue_on_error: true
+                target:
+                  entity_id: climate.fjallenspa_heater
+                data:
+                  temperature: "{{ tidigare }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.night_boost_tidigare_borvarde
+            data:
+              value: 0
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.night_boost_senast
+            data:
+              value: "{{ senast }}"
+          - action: notify.notify
+            data:
+              message: "{{ meddelande }}"
+          - action: persistent_notification.create
+            data:
+              title: Night Boost
+              message: "{{ meddelande }}"
+mode: queued
+max: 5

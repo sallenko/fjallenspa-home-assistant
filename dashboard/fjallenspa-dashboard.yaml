@@ -399,8 +399,9 @@ views:
                 name: På/av
               - entity: sensor.night_boost_status
                 name: Status
-              - entity: binary_sensor.night_boost_completed
-                name: Klar i natt
+              - type: simple-entity
+                entity: input_text.night_boost_senast
+                name: Senast
               - entity: input_datetime.night_boost_time
                 name: Starttid
               - entity: input_number.night_boost_temp
@@ -416,7 +417,7 @@ views:
                   flex-wrap: wrap;
                 }
                 .card-header::after {
-                  content: "Höjer börvärdet till Boost Temp vid starttiden, högst 2 h. Sedan sätts det till 38,5 °C.";
+                  content: "Höjer börvärdet till Boost Temp vid starttiden, högst 2 h. Sedan återställs börvärdet du hade, om ingen har ändrat det under tiden.";
                   flex-basis: 100%;
                   margin-top: 4px;
                   font-size: 13px;

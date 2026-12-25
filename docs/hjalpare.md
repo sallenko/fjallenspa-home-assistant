@@ -15,7 +15,6 @@ Ikonen sätts i hjälparens inställningar (kugghjulet **Settings > Icon**). Ett
 | Temperaturstyrning status | `sensor.temperaturstyrning_status` | Sensor | [`temperaturstyrning_status.j2`](../mallar/temperaturstyrning_status.j2) | `mdi:calendar-clock` |
 | Spa frostrisk | `sensor.spa_frostrisk` | Sensor | [`spa_frostrisk.j2`](../mallar/spa_frostrisk.j2) | |
 | Night Boost Status | `sensor.night_boost_status` | Sensor | [`night_boost_status.j2`](../mallar/night_boost_status.j2) | |
-| Night Boost Completed | `binary_sensor.night_boost_completed` | Binary sensor | [`night_boost_completed.j2`](../mallar/night_boost_completed.j2) | |
 | Utetemperatur | `sensor.utetemperatur` | Sensor | [`utetemperatur.j2`](../mallar/utetemperatur.j2) | |
 
 **Utetemperatur** har också Unit of measurement `°C`, Device class `Temperature` och State class `Measurement`. Byt `weather.forecast_home` mot din väderentitet.
@@ -79,7 +78,7 @@ Pump 1 och 2 mäts på fläktentiteterna, alltså den tid pumpen har varit begä
 
 ## Number
 
-Display mode: Input field, så att värdet syns även på mobilen. En ny hjälpare startar på sitt lägsta värde, så ställ in värdena innan du slår på funktionen.
+Display mode: Slider. En ny hjälpare startar på sitt lägsta värde, så ställ in värdena innan du slår på funktionen.
 
 | Name | Entity ID | Min | Max | Steg | Enhet | Ikon |
 |:--|:--|--:|--:|--:|:--|:--|
@@ -87,6 +86,9 @@ Display mode: Input field, så att värdet syns även på mobilen. En ny hjälpa
 | Temperaturstyrning körtid | `input_number.temperaturstyrning_kortid` | 1 | 5 | 1 | `min` | `mdi:timer-outline` |
 | Temperaturstyrning gräns | `input_number.temperaturstyrning_grans` | −30 | 0 | 1 | `°C` | `mdi:thermometer-chevron-down` |
 | Night Boost Temp | `input_number.night_boost_temp` | 20 | 40 | 0,5 | `°C` | `mdi:temperature-celsius` |
+| Night Boost tidigare börvärde | `input_number.night_boost_tidigare_borvarde` | 0 | 40 | 0,5 | `°C` | `mdi:history` |
+
+**Night Boost tidigare börvärde** sätts av automationen och ska inte ändras för hand. Den har Display mode Input field och syns inte på dashboarden. 0 betyder att ingen boost pågår.
 
 ## Date and/or time
 
@@ -103,5 +105,8 @@ Display mode: Input field, så att värdet syns även på mobilen. En ny hjälpa
 | Name | Entity ID | Ikon |
 |:--|:--|:--|
 | Spa värmarlarm senast | `input_text.spa_varmarlarm_senast` | `mdi:bell-badge-outline` |
+| Night Boost senast | `input_text.night_boost_senast` | `mdi:clipboard-check-outline` |
 
-Den minns det senaste larmet från [`spa_varmarstatus.yaml`](../automationer/spa_varmarstatus.yaml), så att samma fel inte larmar igen efter kontaktavbrott eller omstart.
+**Spa värmarlarm senast** minns det senaste larmet från [`spa_varmarstatus.yaml`](../automationer/spa_varmarstatus.yaml), så att samma fel inte larmar igen efter kontaktavbrott eller omstart.
+
+**Night Boost senast** fylls i av [`night_boost.yaml`](../automationer/night_boost.yaml) och visar hur den senaste boosten slutade. Max length 100.

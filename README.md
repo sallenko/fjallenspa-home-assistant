@@ -67,7 +67,9 @@ Den kompletterar badets eget frostskydd, Smart Winter Mode, som utgår från tem
 
 ### Night Boost
 
-Höjer börvärdet till Boost Temp vid starttiden (hjälparna Night Boost Temp och Night Boost Time), i högst 2 timmar. Sedan sätts det till 38,5 °C. Du får en notis när temperaturen är nådd eller om den inte hann nås, och boosten avbryts om du stänger av den eller slår på Spa service mode.
+Höjer börvärdet till Boost Temp vid starttiden (hjälparna Night Boost Temp och Night Boost Time), i högst 2 timmar. Sedan sätts börvärdet tillbaka till det du hade innan. Har någon ändrat börvärdet under boosten, till exempel på panelen, lämnas det orört. Boosten hoppar över natten om Boost Temp inte är högre än börvärdet, om badet inte är anslutet eller om Spa service mode är på.
+
+Du får en notis när boosten är klar, inte hann nå temperaturen, avbröts eller hoppades över. Status visar Av, Väntar till 23:00, Boost Temp för låg eller Höjer till X °C, och Senast visar hur den senaste boosten slutade, till exempel "25/12 klar 23:47". Börvärdet som ska återställas sparas i en hjälpare, så boosten avslutas rätt även om Home Assistant startas om under tiden. Stänger du av Night Boost eller slår på Spa service mode under en boost avbryts den och börvärdet återställs.
 
 ### Spa service mode: ett läge för skötsel
 
@@ -202,8 +204,7 @@ fjallenspa-home-assistant/
 │   ├── spa_varmarstatus.yaml
 │   ├── spa_temperature_alerts.yaml
 │   ├── spa_pumpschema_temperaturstyrning.yaml
-│   ├── night_boost_start.yaml
-│   ├── night_boost_stop.yaml
+│   ├── night_boost.yaml
 │   ├── spa_service_mode_toggle.yaml
 │   ├── spa_systemstatus_ej_connected.yaml
 │   ├── spa_systemstatus_aterstalld.yaml
@@ -217,7 +218,6 @@ fjallenspa-home-assistant/
 │   ├── temperaturstyrning_status.j2
 │   ├── spa_frostrisk.j2
 │   ├── night_boost_status.j2
-│   ├── night_boost_completed.j2
 │   └── utetemperatur.j2
 ├── sql/
 │   └── spa_varmardata.sql
