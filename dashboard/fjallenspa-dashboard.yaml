@@ -372,8 +372,15 @@ views:
             header:
               show: true
               standard_format: true
+              show_states: false
               title: Temperatur senaste 24h
             graph_span: 24h
+            apex_config:
+              legend:
+                show: true
+                position: bottom
+            all_series_config:
+              stroke_width: 4
             series:
               - entity: sensor.fjallenspa_current_temperature
                 name: Temperatur
@@ -1111,13 +1118,31 @@ views:
             header:
               show: true
               standard_format: true
+              show_states: false
               title: Pump Runtime History (24h)
             graph_span: 24h
+            apex_config:
+              legend:
+                show: true
+                position: bottom
+              chart:
+                height: 250
+              fill:
+                type: solid
             all_series_config:
               type: area
               curve: stepline
               stroke_width: 0
               opacity: 0.6
+              show:
+                legend_value: false
+            yaxis:
+              - min: 0
+                max: 1
+                apex_config:
+                  tickAmount: 1
+                  labels:
+                    formatter: "EVAL:function(value) { return value >= 0.5 ? 'På' : 'Av'; }"
             series:
               - entity: sensor.fjallenspa_pump_1_state
                 name: Pump 1
@@ -1142,7 +1167,7 @@ views:
                     margin-top: 0 !important;
                     margin-bottom: 0 !important;
                   }
-                $: |
+                ha-card$: |
                   .card-header::after {
                     content: "Staplar är körningar, och bredare stapel betyder längre körning. Tomrum betyder att pumpen stod still. Körningar under en minut syns knappt.";
                     display: block;
